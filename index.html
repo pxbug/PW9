@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PW9.</title>
+    <script src="js/gsap.js"></script>
+    <style>
+        :root {
+            --primary-pink: #ff8fa3;
+            --soft-white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --card-shadow: 0 10px 40px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            background-color: #f5f6fa;
+            background-image: url('imgs/bj.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Gradient Overlay for light theme */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.85) 100%);
+            z-index: 0;
+        }
+        
+        /* Loading Screen - Light Theme */
+        .loading {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+            z-index: 10000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading_icon {
+            position: absolute;
+            width: 6rem;
+            height: 6rem;
+            overflow: visible;
+        }
+
+        .loading_icon path {
+            fill: transparent;
+            stroke: var(--primary-pink);
+            stroke-width: 40;
+            stroke-dashoffset: 1500;
+            stroke-dasharray: 1500;
+            stroke-linecap: round;
+            transition: 0.8s ease;
+            animation: icon_loading 1.5s ease-in-out infinite;
+        }
+
+        @keyframes icon_loading {
+            0% { stroke-dashoffset: 1500; }
+            100% { stroke-dashoffset: -1500; }
+        }
+
+        .loading_tips {
+            display: flex;
+            flex-direction: column;
+            justify-content: start;
+            position: absolute;
+            height: 2rem;
+            transform: translateY(300%);
+            overflow: hidden;
+        }
+
+        .loading_tips p {
+            height: 2rem;
+            font-size: 1.2rem;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.3rem;
+            transition: 0.3s ease;
+            user-select: none;
+        }
+
+        .loading_over .loading_icon path {
+            fill: var(--primary-pink);
+            stroke-width: 0;
+        }
+
+        .loading_over p {
+            transform: translateY(-100%);
+        }
+
+        .loading_hidden {
+            visibility: hidden;
+        }
+
+        .loading_hidden .loading_icon path {
+            animation-play-state: paused;
+        }
+
+        /* Premium Glass UI */
+        .main_content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3rem;
+            
+            /* Enhanced Glass Effect */
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            padding: 4rem 5rem;
+            border-radius: 30px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .main_content:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 20px 50px 0 rgba(31, 38, 135, 0.2);
+            border-color: #ffffff;
+        }
+
+        .profile_section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .profile_avatar {
+            width: 7rem;
+            height: 7rem;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+            transition: all 0.4s ease;
+        }
+
+        .profile_avatar:hover {
+            transform: scale(1.1) rotate(5deg);
+            z-index: 3;
+            border-color: #fff;
+        }
+
+        .profile_avatar:first-child:hover {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        /* Improved Overlap */
+        .profile_avatar:first-child {
+            margin-right: -2rem;
+        }
+        .profile_avatar:last-child {
+            margin-left: -2rem;
+        }
+
+        .heart_icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            z-index: 2;
+            /* Turn black SVG to Pink and add glow */
+            filter: invert(77%) sepia(23%) saturate(1178%) hue-rotate(307deg) brightness(101%) contrast(101%) drop-shadow(0 0 10px rgba(255, 105, 180, 0.5));
+            animation: heartbeat 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            70% { transform: scale(1); }
+        }
+
+        .time_section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            color: var(--text-main);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .time_title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.4rem;
+            text-transform: uppercase;
+            color: var(--text-sub);
+            margin-bottom: 0.5rem;
+        }
+
+        .time_display {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .time_unit_box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .time_value {
+            font-size: 3.5rem;
+            font-weight: 200; /* Thin font for elegance */
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            font-family: "SF Pro Display", "Helvetica Neue", sans-serif;
+        }
+
+        .time_label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 0.8rem;
+            opacity: 0.6;
+            letter-spacing: 0.15rem;
+            text-transform: uppercase;
+        }
+
+        .time_separator {
+            font-size: 2.5rem;
+            font-weight: 200;
+            opacity: 0.4;
+            margin-top: -2rem;
+            animation: blink 2s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.1; }
+        }
+
+        /* Floating Hearts Background */
+        .background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .background img {
+            position: absolute;
+            width: 1.5rem; /* Smaller hearts */
+            opacity: 0.6;
+            /* Turn black SVG to Pink */
+            filter: invert(77%) sepia(23%) saturate(1178%) hue-rotate(307deg) brightness(101%) contrast(101%);
+        }
+
+        @media screen and (max-width: 768px) {
+            .main_content {
+                padding: 2.5rem 2rem;
+                width: 85%;
+                gap: 2rem;
+            }
+            .time_value {
+                font-size: 2.2rem;
+            }
+            .time_display {
+                gap: 1.2rem;
+            }
+            .profile_avatar {
+                width: 5rem;
+                height: 5rem;
+                border-width: 3px;
+            }
+            .profile_avatar:first-child {
+                margin-right: -1.2rem;
+            }
+            .profile_avatar:last-child {
+                margin-left: -1.2rem;
+            }
+            .heart_icon {
+                width: 2.5rem;
+                height: 2.5rem;
+            }
+            .time_title {
+                font-size: 0.8rem;
+                letter-spacing: 0.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background">
+    </div>
+    <div class="main_content">
+        <div class="profile_section">
+            <img class="profile_avatar" src="imgs/faces/face 1.jpg" alt="Avatar 1">
+            <img class="heart_icon" src="imgs/icons/icon heart.svg" alt="Heart">
+            <img class="profile_avatar" src="imgs/faces/face 2.jpg" alt="Avatar 2">
+        </div>
+        <div class="time_section">
+            <p class="time_title">WE HAVE BEEN TOGETHER FOR</p>
+            <div class="time_display">
+                <div class="time_unit_box">
+                    <span class="time_value" id="days">0</span>
+                    <span class="time_label">DAYS</span>
+                </div>
+                <span class="time_separator">:</span>
+                <div class="time_unit_box">
+                    <span class="time_value" id="hours">0</span>
+                    <span class="time_label">HOURS</span>
+                </div>
+                <span class="time_separator">:</span>
+                <div class="time_unit_box">
+                    <span class="time_value" id="minutes">0</span>
+                    <span class="time_label">MINUTES</span>
+                </div>
+                <span class="time_separator">:</span>
+                <div class="time_unit_box">
+                    <span class="time_value" id="seconds">0</span>
+                    <span class="time_label">SECONDS</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="loading">
+        <svg class="loading_icon" viewBox="0 0 842 750">
+            <path
+                  d="M835,270.9c0,236.3-214.5,251.5-413.8,473.1C221.5,522.4,7,507.2,7,270.9C7,170.6,48.5,83.2,124.7,37.7
+	c2.7-0.9,4.9-2.2,7.6-3.6c27.6-14.3,58-23.2,90.1-26.8c9.4-0.9,18.7-1.3,28.5-1.3c113.3,0,169.9,123.4,169.9,123.4S482.8,6,591.1,6
+	c9.8,0,19.2,0.4,28.5,1.3c32.1,3.6,62.4,12.9,90.1,26.8c2.7,1.3,4.9,2.7,7.6,3.6C793.5,83.2,835,170.6,835,270.9z" />
+        </svg>
+        <div class="loading_tips">
+            <p>loading</p>
+        </div>
+    </div>
+</body>
+<script>
+    const loading = {
+        init() {
+            document.querySelector(".loading").classList.add("loading_over");
+            // 点击屏幕任意位置即可进入
+            document.querySelector(".loading").addEventListener("click", () => {
+                this.hidden();
+            });
+        },
+        hidden() {
+            gsap.timeline()
+                .to(".loading_icon", {
+                    'width': '200vmax',
+                    'height': '200vmax',
+                    duration: 0.8,
+                    ease: 'power1.out',
+                    onComplete: () => {
+                        document.querySelector(".loading").classList.add("loading_hidden");
+                    }
+                })
+                .to(".loading", {
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power4.out',
+                }, "<0.2");
+        }
+    };
+    const background = {
+        container: document.querySelector(".background"),
+        init() {
+            for (let i = 0; i < 10; i++) {
+                let ele = document.createElement("img");
+                ele.src = "imgs/icons/icon heart.svg";
+                this.container.appendChild(ele);
+                this.move(ele);
+            };
+        },
+        move(ele) {
+            let y_distance = Math.random() * 100 + innerHeight;
+            ele.style.transform = `scale(${Math.random() + 0.5})`;
+            ele.style.left = `${Math.random() * innerWidth}px`;
+            ele.style.top = `${y_distance}px`;
+            gsap.to(ele, {
+                top: '-10rem',
+                duration: Math.random() * 5 + 3,
+                ease: 'linear',
+                onComplete: () => {
+                    this.move(ele);
+                }
+            });
+        }
+    };
+
+    const timeCounter = {
+        startTime: new Date('2025-11-12 02:21:52').getTime(),
+        init() {
+            this.update();
+            setInterval(() => {
+                this.update();
+            }, 1000);
+        },
+        update() {
+            const now = new Date().getTime();
+            const diff = Math.max(0, now - this.startTime);
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
+        }
+    };
+
+    window.addEventListener("load", () => {
+        loading.init();
+        background.init();
+        timeCounter.init();
+        
+        // 显示主内容动画
+        setTimeout(() => {
+            gsap.to(".profile_section", {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                ease: 'power2.out'
+            });
+            gsap.to(".time_section", {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                ease: 'power2.out',
+                delay: 0.3
+            });
+        }, 500);
+    });
+</script>
+
+</html>
